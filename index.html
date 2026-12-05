@@ -123,7 +123,6 @@
   OrbisOS Testing Environment | <a href="https://github.com" target="_blank">Open Source Credits & AGPL-3.0 License</a>
 </footer>
 
-<script src="./includes/js/HENs.js"></script>
 <script src="./includes/js/storage.js"></script>
 <script src="./includes/js/firmware.js"></script>
 
@@ -167,6 +166,14 @@
     return null;
   }
 
+  function setSessionValue(key, val) {
+    if (typeof storage !== 'undefined' && storage.session && typeof storage.session.set === 'function') {
+      storage.session.set(key, val);
+    } else {
+      sessionStorage.setItem(key, JSON.stringify(val));
+    }
+  }
+
   function runExploit(mode) {
     log("[*] Preparing " + mode.toUpperCase() + " chain...");
     if (!ps4Match) {
@@ -190,11 +197,14 @@
     localStorage.setItem('bareboneJB', 'true');
 
     if (mode === 'binloader') {
-      sessionStorage.setItem('payload_path', 'binloader');
+      setSessionValue('binloader', 1);
+      setSessionValue('payload_path', 'binloader');
     } else if (mode === 'hen') {
-      sessionStorage.setItem('payload_path', './includes/payloads/HEN/PS4HEN.bin');
+      sessionStorage.removeItem('binloader');
+      setSessionValue('payload_path', './includes/payloads/HEN/PS4HEN.bin');
     } else {
-      sessionStorage.setItem('payload_path', './includes/payloads/HEN/goldhen_v2.4b18.14.bin');
+      sessionStorage.removeItem('binloader');
+      setSessionValue('payload_path', './includes/payloads/HEN/goldhen_v2.4b18.14.bin');
     }
 
     log("[+] Launching chain ID " + chainId + " for FW " + fw + "...");
