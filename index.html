@@ -192,11 +192,9 @@
     if (mode === 'binloader') {
       sessionStorage.setItem('payload_path', 'binloader');
     } else if (mode === 'hen') {
-      var henPath = (typeof HEN_PATHS !== 'undefined' && HEN_PATHS.HEN) ? HEN_PATHS.HEN : './includes/payloads/hen.bin';
-      sessionStorage.setItem('payload_path', henPath);
+      sessionStorage.setItem('payload_path', './includes/payloads/HEN/PS4HEN.bin');
     } else {
-      var ghPath = (typeof HEN_PATHS !== 'undefined' && HEN_PATHS.GoldHEN) ? HEN_PATHS.GoldHEN : './includes/payloads/goldhen.bin';
-      sessionStorage.setItem('payload_path', ghPath);
+      sessionStorage.setItem('payload_path', './includes/payloads/HEN/goldhen_v2.4b18.14.bin');
     }
 
     log("[+] Launching chain ID " + chainId + " for FW " + fw + "...");
