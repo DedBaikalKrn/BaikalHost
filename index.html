@@ -125,10 +125,7 @@
 
 <script src="./includes/js/HENs.js"></script>
 <script src="./includes/js/storage.js"></script>
-<script src="./includes/js/testMode.js"></script>
 <script src="./includes/js/firmware.js"></script>
-<script src="./includes/js/utilities.js"></script>
-<script src="./includes/js/initial.js"></script>
 
 <script>
   const ua = navigator.userAgent;
@@ -154,13 +151,42 @@
     statusDiv.textContent = "Preview mode active. Open on PS4 browser for hardware detection.";
   }
 
+  function resolveChainId(fw) {
+    if (typeof FIRMWARE_CHAINS !== 'undefined' && FIRMWARE_CHAINS[fw] && FIRMWARE_CHAINS[fw].length > 0) {
+      return FIRMWARE_CHAINS[fw][FIRMWARE_CHAINS[fw].length - 1];
+    }
+    if (typeof EXPLOIT_CHAINS !== 'undefined') {
+      var keys = Object.keys(EXPLOIT_CHAINS);
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i].indexOf('AFTERGLOW') !== -1) {
+          return EXPLOIT_CHAINS[keys[i]];
+        }
+      }
+      if (keys.length > 0) return EXPLOIT_CHAINS[keys[keys.length - 1]];
+    }
+    return null;
+  }
+
   function runExploit(mode) {
     log("[*] Preparing " + mode.toUpperCase() + " chain...");
-    if (ps4Match && parseFloat(ps4Match[1]) > 14.02) {
-      log("[!] FW " + ps4Match[1] + " is not supported yet (Max supported: 14.02). Blocked to prevent crash.");
+    if (!ps4Match) {
+      log("[!] Non-PS4 browser detected: Exploit engine only runs on PlayStation 4 (FW 4.50 - 14.02).");
       return;
     }
 
+    var fw = ps4Match[1];
+    if (parseFloat(fw) > 14.02) {
+      log("[!] FW " + fw + " is not supported yet (Max supported: 14.02). Blocked to prevent crash.");
+      return;
+    }
+
+    var chainId = resolveChainId(fw);
+    if (chainId === null || chainId === undefined) {
+      log("[!] Could not resolve exploit chain for FW " + fw + ".");
+      return;
+    }
+
+    localStorage.setItem('exploitChain', String(chainId));
     localStorage.setItem('bareboneJB', 'true');
 
     if (mode === 'binloader') {
@@ -173,10 +199,10 @@
       sessionStorage.setItem('payload_path', ghPath);
     }
 
-    log("[+] Launching exploit runner...");
+    log("[+] Launching chain ID " + chainId + " for FW " + fw + "...");
     window.location.href = "exploit.html";
   }
 </script>
 
 </body>
-</html
+</html>
