@@ -123,6 +123,13 @@
   OrbisOS Testing Environment | <a href="https://github.com" target="_blank">Open Source Credits & AGPL-3.0 License</a>
 </footer>
 
+<script src="./includes/js/HENs.js"></script>
+<script src="./includes/js/storage.js"></script>
+<script src="./includes/js/testMode.js"></script>
+<script src="./includes/js/firmware.js"></script>
+<script src="./includes/js/utilities.js"></script>
+<script src="./includes/js/initial.js"></script>
+
 <script>
   const ua = navigator.userAgent;
   const fwSpan = document.getElementById('fw');
@@ -148,13 +155,26 @@
   }
 
   function runExploit(mode) {
-    log("[*] Checking firmware compatibility for " + mode.toUpperCase() + "...");
+    log("[*] Preparing " + mode.toUpperCase() + " chain...");
     if (ps4Match && parseFloat(ps4Match[1]) > 14.02) {
       log("[!] FW " + ps4Match[1] + " is not supported yet (Max supported: 14.02). Blocked to prevent crash.");
       return;
     }
-    log("[+] Launching " + mode.toUpperCase() + " exploit chain...");
-    window.location.href = "exploit.html?payload=" + mode;
+
+    localStorage.setItem('bareboneJB', 'true');
+
+    if (mode === 'binloader') {
+      sessionStorage.setItem('payload_path', 'binloader');
+    } else if (mode === 'hen') {
+      var henPath = (typeof HEN_PATHS !== 'undefined' && HEN_PATHS.HEN) ? HEN_PATHS.HEN : './includes/payloads/hen.bin';
+      sessionStorage.setItem('payload_path', henPath);
+    } else {
+      var ghPath = (typeof HEN_PATHS !== 'undefined' && HEN_PATHS.GoldHEN) ? HEN_PATHS.GoldHEN : './includes/payloads/goldhen.bin';
+      sessionStorage.setItem('payload_path', ghPath);
+    }
+
+    log("[+] Launching exploit runner...");
+    window.location.href = "exploit.html";
   }
 </script>
 
