@@ -207,8 +207,8 @@
       setSessionValue('payload_path', './includes/payloads/HEN/goldhen_v2.4b18.14.bin');
     }
 
-    log("[+] Launching chain ID " + chainId + " for FW " + fw + "...");
-    window.location.href = "exploit.html";
+    log("[+] Launching chain ID " + chainId + " (" + mode + ") for FW " + fw + "...");
+    window.location.href = "exploit.html?mode=" + encodeURIComponent(mode);
   }
 </script>
 
